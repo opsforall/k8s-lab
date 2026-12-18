@@ -1,6 +1,6 @@
 # K8s Lab
 
-Cluster Kubernetes prêt à l'emploi dans GitHub Codespaces, sur le modèle de Killercoda :
+Cluster Kubernetes prêt à l'emploi dans GitHub Codespaces :
 un nœud `controlplane` et un worker `node01`, montés avec kubeadm (via kind).
 
 ## Démarrer
@@ -23,11 +23,7 @@ exit               # retour au terminal du codespace
 
 Fichiers utiles sur `controlplane` : `/etc/kubernetes/manifests/`, `/etc/kubernetes/pki/`, `/var/lib/kubelet/config.yaml`.
 
-## Raccourcis
 
-* `k` = `kubectl`, avec autocomplétion
-* `$do` = `--dry-run=client -o yaml` (ex. `k run nginx --image=nginx $do > pod.yaml`)
-* `$now` = `--force --grace-period 0`
 
 ## Quota
 
