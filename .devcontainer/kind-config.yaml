@@ -1,0 +1,21 @@
+# Cluster de lab façon Killercoda : 1 control plane (controlplane) + 1 worker (node01)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: lab
+nodes:
+  - role: control-plane
+    # Pour figer la version (ex. celle de l'examen), décommenter et mettre un tag
+    # publié dans les release notes de kind : https://github.com/kubernetes-sigs/kind/releases
+    # image: kindest/node:vX.Y.Z
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          name: controlplane
+  - role: worker
+    # image: kindest/node:vX.Y.Z
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          name: node01
