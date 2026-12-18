@@ -6,7 +6,7 @@ un nœud `controlplane` et un worker `node01`, montés avec kubeadm (via kind).
 ## Démarrer
 
 1. Cliquer sur **Use this template** puis **Open in a codespace** (machine 2 cœurs).
-2. Attendre le message `Prêt.` dans le terminal (2 à 4 minutes la première fois).
+2. Patienter pendant le démarrage du cluster. Le premier démarrage prend généralement 2 à 4 minutes. Vérifier que le message `Prêt.` apparaît dans le terminal avant de continuer.
 3. Vérifier :
 
 ```bash
