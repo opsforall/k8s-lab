@@ -10,6 +10,13 @@ CONFIG="$(cd "$(dirname "$0")" && pwd)/kind-config.yaml"
 echo "Attente de Docker..."
 until docker info >/dev/null 2>&1; do sleep 2; done
 
+# Limites trop basses pour Argo CD et Prometheus (« too many open files »)
+sudo sysctl -qw fs.inotify.max_user_instances=512 fs.inotify.max_user_watches=524288 2>/dev/null \
+  || echo "Limites inotify non modifiées"
+
+# Accès à Internet depuis les nœuds, comme dans docker-lab
+sudo iptables-legacy -P FORWARD ACCEPT 2>/dev/null || true
+
 cluster_exists() { kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; }
 cluster_ok()     { kubectl get nodes >/dev/null 2>&1; }
 

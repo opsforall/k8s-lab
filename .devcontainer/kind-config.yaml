@@ -4,6 +4,14 @@ apiVersion: kind.x-k8s.io/v1alpha4
 name: lab
 nodes:
   - role: control-plane
+    # NodePort ouverts dans l'onglet Ports du codespace, sans port-forward
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+      - containerPort: 30081
+        hostPort: 30081
+      - containerPort: 30082
+        hostPort: 30082
     # Pour figer la version (ex. celle de l'examen), décommenter et mettre un tag
     # publié dans les release notes de kind : https://github.com/kubernetes-sigs/kind/releases
     # image: kindest/node:vX.Y.Z
