@@ -25,6 +25,11 @@ Fichiers utiles sur `controlplane` : `/etc/kubernetes/manifests/`, `/etc/kuberne
 
 
 
+## Ouvrir une application dans le navigateur
+
+Un Service de type NodePort sur le port 30080, 30081 ou 30082 apparaît dans l'onglet **Ports** de VS Code.
+Pour un autre port, utiliser `kubectl port-forward`.
+
 ## Quota
 
 Votre compte GitHub gratuit donne 120 heures-cœur par mois, soit 60 h sur une machine 2 cœurs.
