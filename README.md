@@ -27,8 +27,17 @@ Fichiers utiles sur `controlplane` : `/etc/kubernetes/manifests/`, `/etc/kuberne
 
 ## Ouvrir une application dans le navigateur
 
-Un Service de type NodePort sur le port 30080, 30081 ou 30082 apparaît dans l'onglet **Ports** de VS Code.
+Les ports 30080, 30081 et 30082 sont dans l'onglet **Ports** de VS Code. Donner l'un d'eux au `nodePort` d'un Service de type NodePort.
 Pour un autre port, utiliser `kubectl port-forward`.
+
+## Repartir de zéro
+
+Le cluster est supprimé puis recréé. Tout ce qui est dedans est perdu.
+
+```bash
+kind delete cluster --name lab
+bash .devcontainer/start-cluster.sh
+```
 
 ## Quota
 

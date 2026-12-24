@@ -10,12 +10,13 @@ CONFIG="$(cd "$(dirname "$0")" && pwd)/kind-config.yaml"
 echo "Attente de Docker..."
 until docker info >/dev/null 2>&1; do sleep 2; done
 
-# Limites trop basses pour Argo CD et Prometheus (« too many open files »)
-sudo sysctl -qw fs.inotify.max_user_instances=512 fs.inotify.max_user_watches=524288 2>/dev/null \
-  || echo "Limites inotify non modifiées"
-
-# Accès à Internet depuis les nœuds, comme dans docker-lab
-sudo iptables-legacy -P FORWARD ACCEPT 2>/dev/null || true
+# Limites trop basses pour Argo CD et Prometheus (« too many open files ») : on les relève, jamais l'inverse
+relever() {
+  local actuel; actuel=$(sysctl -n "$1" 2>/dev/null || echo 0)
+  [ "$actuel" -ge "$2" ] || sudo sysctl -qw "$1=$2" || echo "Limite $1 non modifiée"
+}
+relever fs.inotify.max_user_instances 512
+relever fs.inotify.max_user_watches 524288
 
 cluster_exists() { kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; }
 cluster_ok()     { kubectl get nodes >/dev/null 2>&1; }
@@ -23,11 +24,13 @@ cluster_ok()     { kubectl get nodes >/dev/null 2>&1; }
 # Relance après un arrêt du codespace (on garde le travail des stagiaires)
 if cluster_exists; then
   echo "Cluster existant, redémarrage des nœuds..."
-  docker start "$CP" "$W1" >/dev/null 2>&1
-  for i in $(seq 1 36); do cluster_ok && break; sleep 5; done
+  docker start "$CP" "$W1" >/dev/null || { echo "Échec du redémarrage des nœuds"; exit 1; }
+  for i in $(seq 1 60); do cluster_ok && break; sleep 5; done
+  # On ne supprime jamais le cluster ici : il contient le travail du stagiaire
   if ! cluster_ok; then
-    echo "Cluster injoignable, recréation..."
-    kind delete cluster --name "$CLUSTER"
+    echo "Le cluster ne répond pas encore. Relancez : bash .devcontainer/start-cluster.sh"
+    echo "Pour repartir de zéro (travail perdu) : kind delete cluster --name $CLUSTER, puis la même commande"
+    exit 1
   fi
 fi
 
@@ -80,6 +83,11 @@ setup_node "$CP" controlplane
 setup_node "$W1" node01
 
 echo
+if ! kubectl wait --for=condition=Ready node --all --timeout=300s; then
+  kubectl get nodes -o wide
+  echo "Un nœud n'est pas prêt. Relancez : bash .devcontainer/start-cluster.sh"
+  exit 1
+fi
 kubectl get nodes -o wide
 echo
 echo "Prêt. Accès aux nœuds : ssh controlplane | ssh node01"
