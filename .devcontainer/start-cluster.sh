@@ -82,6 +82,10 @@ echo "Préparation des nœuds..."
 setup_node "$CP" controlplane
 setup_node "$W1" node01
 
+# kindnet a démarré avec l'ancien nom des nœuds : sans ce redémarrage, les NetworkPolicy ne sont pas appliquées
+kubectl rollout restart daemonset/kindnet -n kube-system >/dev/null
+kubectl rollout status daemonset/kindnet -n kube-system --timeout=120s >/dev/null
+
 echo
 if ! kubectl wait --for=condition=Ready node --all --timeout=300s; then
   kubectl get nodes -o wide
